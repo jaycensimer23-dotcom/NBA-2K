@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA 2K26 MyLeague Companion</title>
+  <meta name="theme-color" content="#0a0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MyLeague" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">2K26</div>
+        <div>
+          <h1>MyLeague Companion</h1>
+          <p>Screenshot Sync Edition</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <label>Franchise Name</label>
+        <input id="franchiseName" type="text" placeholder="Bucks MyLeague Universe" />
+      </div>
+
+      <div class="sidebar-section">
+        <label>User Role</label>
+        <select id="userRole">
+          <option>GM</option>
+          <option>Head Coach</option>
+          <option>President of Basketball Ops</option>
+          <option>Owner</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section">
+        <label>League Tone</label>
+        <select id="leagueTone">
+          <option value="balanced">Balanced</option>
+          <option value="realistic">Realistic</option>
+          <option value="chaotic">Chaotic</option>
+        </select>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="primary" id="saveSettingsBtn">Save Setup</button>
+        <button id="exportBtn">Export Save</button>
+        <label for="importFile" class="file-btn">Import Save</label>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button id="resetBtn" class="danger">Reset League</button>
+      </div>
+
+      <div class="sidebar-note">
+        <strong>Screenshot workflow</strong>
+        <p>Upload your 2K screenshots, tag what each one is, and log the key details. Images stay in the current browser session, while the franchise notes save permanently.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="leagueHeader">NBA 2K26 Franchise Hub</h2>
+          <p id="leagueSubheader">Second-screen control center for your MyLeague.</p>
+        </div>
+        <div class="badge-row">
+          <span class="status-badge" id="toneBadge">Balanced Universe</span>
+          <span class="status-badge" id="seasonBadge">Season Tracker Ready</span>
+          <span class="status-badge" id="shotBadge">0 Session Screens</span>
+        </div>
+      </header>
+
+      <section class="mobile-quickbar">
+        <button class="primary install-btn" id="installAppBtn" hidden>Install on Phone</button>
+        <button class="secondary-btn" id="mobileJumpBtn">Jump to Screenshot Sync</button>
+      </section>
+      <div class="install-tip" id="installTip">
+        For iPhone: open this in Safari, tap Share, then Add to Home Screen.
+      </div>
+
+      <nav class="tabbar">
+        <button class="tab active" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="screenshots">Screenshot Sync</button>
+        <button class="tab" data-tab="roster">Roster Lab</button>
+        <button class="tab" data-tab="news">News Feed</button>
+        <button class="tab" data-tab="transactions">Trade Center</button>
+        <button class="tab" data-tab="draft">Draft Room</button>
+        <button class="tab" data-tab="journal">Season Journal</button>
+      </nav>
+
+      <section class="tab-panel active" id="dashboard">
+        <div class="grid two">
+          <div class="card hero-card">
+            <h3>League Pulse</h3>
+            <p id="pulseText">Drop in screenshots, enter your latest result, and let the app turn it into a real franchise universe.</p>
+            <div class="hero-actions">
+              <button class="primary" id="generateStoryBtn">Generate Storyline</button>
+              <button id="generateHeadlineBtn">Create Headline</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Quick Snapshot</h3>
+            <div class="metrics">
+              <div class="metric"><span>Rostered Players</span><strong id="metricRoster">0</strong></div>
+              <div class="metric"><span>News Items</span><strong id="metricNews">0</strong></div>
+              <div class="metric"><span>Transactions</span><strong id="metricTransactions">0</strong></div>
+              <div class="metric"><span>Prospects</span><strong id="metricProspects">0</strong></div>
+              <div class="metric"><span>Logged Games</span><strong id="metricGames">0</strong></div>
+              <div class="metric"><span>Screen Logs</span><strong id="metricScreens">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Team Identity</h3>
+            <form id="identityForm" class="stack-form">
+              <input id="teamName" type="text" placeholder="Team name" />
+              <input id="seasonYear" type="text" placeholder="Season year (ex: 2026-27)" />
+              <input id="record" type="text" placeholder="Current record (ex: 18-7)" />
+              <input id="teamGoals" type="text" placeholder="Goals (contender, rebuild, playoff push)" />
+              <textarea id="teamNotes" placeholder="Rotation notes, injuries, owner expectations, playoff chase..."></textarea>
+              <button class="primary" type="submit">Update Team Identity</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Owner / Media Pressure</h3>
+            <div id="pressureFeed" class="feed compact"></div>
+            <button id="generatePressureBtn">Generate Pressure Update</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="screenshots">
+        <div class="grid two">
+          <div class="card">
+            <h3>Upload 2K Screenshots</h3>
+            <form id="shotForm" class="stack-form">
+              <input id="shotFiles" type="file" accept="image/*" multiple />
+              <select id="shotType">
+                <option>Box Score</option>
+                <option>Team Stats</option>
+                <option>Player Card</option>
+                <option>Roster Screen</option>
+                <option>Standings</option>
+                <option>Trade Screen</option>
+                <option>Draft Board</option>
+                <option>Contracts</option>
+                <option>Other</option>
+              </select>
+              <input id="shotTitle" type="text" placeholder="Example: vs Celtics final score" />
+              <textarea id="shotNotes" placeholder="Type the key details you want saved from the screenshot."></textarea>
+              <button class="primary" type="submit">Add to Screenshot Log</button>
+            </form>
+            <div class="helper-box">
+              <strong>Best use</strong>
+              <p>Upload scoreboards, standings, player cards, roster screens, and trade screens. Then log the key details once so the app can create stories and history around them.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Quick Game Import</h3>
+            <form id="gameForm" class="stack-form">
+              <input id="gameOpponent" type="text" placeholder="Opponent" required />
+              <input id="gameScore" type="text" placeholder="Final score (ex: W 118-109)" required />
+              <input id="gameTopPerformer" type="text" placeholder="Top performer" />
+              <textarea id="gameSummary" placeholder="Biggest takeaway, injury, clutch play, controversy..."></textarea>
+              <button class="primary" type="submit">Create Recap From Game</button>
+            </form>
+            <button id="buildRecapFromLatestBtn">Build Recap From Latest Screen Log</button>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Session Screenshot Gallery</h3>
+            <div id="sessionShots" class="shot-grid"></div>
+          </div>
+          <div class="card">
+            <h3>Saved Screenshot Log</h3>
+            <div id="screenshotLog" class="feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="roster">
+        <div class="grid two">
+          <div class="card">
+            <h3>Add Player</h3>
+            <form id="playerForm" class="stack-form">
+              <input id="playerName" type="text" placeholder="Player name" required />
+              <input id="playerPos" type="text" placeholder="Position" required />
+              <input id="playerAge" type="number" placeholder="Age" required />
+              <input id="playerOvr" type="number" placeholder="Overall" required />
+              <select id="playerArc">
+                <option>Superstar</option>
+                <option>All-Star</option>
+                <option>Starter</option>
+                <option>Rotation</option>
+                <option>Prospect</option>
+              </select>
+              <button class="primary" type="submit">Add to Roster</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Auto Personality Generator</h3>
+            <p>Creates hidden traits so players feel more real inside your universe.</p>
+            <button id="rollTraitsBtn">Roll Traits for All Players</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Roster</h3>
+          <div id="rosterList" class="list-table"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="news">
+        <div class="grid two">
+          <div class="card">
+            <h3>Add News Item</h3>
+            <form id="newsForm" class="stack-form">
+              <input id="newsTitle" type="text" placeholder="Headline" required />
+              <textarea id="newsBody" placeholder="Story details" required></textarea>
+              <select id="newsImpact">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+              <button class="primary" type="submit">Publish Story</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Headline Generator</h3>
+            <textarea id="headlineContext" placeholder="Example: Bucks lose 3 straight, star unhappy with usage"></textarea>
+            <button id="generateFromContextBtn">Generate News Blast</button>
+          </div>
+        </div>
+        <div id="newsFeed" class="feed"></div>
+      </section>
+
+      <section class="tab-panel" id="transactions">
+        <div class="grid two">
+          <div class="card">
+            <h3>Trade Evaluator</h3>
+            <form id="tradeForm" class="stack-form">
+              <textarea id="tradeGive" placeholder="Assets you gave up"></textarea>
+              <textarea id="tradeReceive" placeholder="Assets you received"></textarea>
+              <input id="tradeReason" type="text" placeholder="Reason for move" />
+              <button class="primary" type="submit">Grade Trade</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Free Agency / Transaction Log</h3>
+            <form id="transactionForm" class="stack-form">
+              <input id="transactionTitle" type="text" placeholder="Signed Malik Monk" required />
+              <textarea id="transactionDetails" placeholder="Contract, role, fit, reaction"></textarea>
+              <button class="primary" type="submit">Log Transaction</button>
+            </form>
+          </div>
+        </div>
+        <div id="tradeResults" class="feed"></div>
+      </section>
+
+      <section class="tab-panel" id="draft">
+        <div class="grid two">
+          <div class="card">
+            <h3>Add Prospect</h3>
+            <form id="prospectForm" class="stack-form">
+              <input id="prospectName" type="text" placeholder="Prospect name" required />
+              <input id="prospectPos" type="text" placeholder="Position" required />
+              <input id="prospectAge" type="number" placeholder="Age" required />
+              <input id="prospectArchetype" type="text" placeholder="Archetype" required />
+              <input id="prospectCeiling" type="text" placeholder="Ceiling comp" />
+              <input id="prospectFloor" type="text" placeholder="Floor comp" />
+              <button class="primary" type="submit">Create Prospect Card</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Draft Storylines</h3>
+            <button id="generateDraftBuzzBtn">Generate Draft Buzz</button>
+            <div id="draftBuzz" class="feed compact"></div>
+          </div>
+        </div>
+        <div id="prospectList" class="card-grid"></div>
+      </section>
+
+      <section class="tab-panel" id="journal">
+        <div class="grid two">
+          <div class="card">
+            <h3>Add Journal Entry</h3>
+            <form id="journalForm" class="stack-form">
+              <input id="journalTitle" type="text" placeholder="Entry title" required />
+              <textarea id="journalBody" placeholder="Write a recap, turning point, or offseason note" required></textarea>
+              <button class="primary" type="submit">Save Entry</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Auto Journal</h3>
+            <button id="generateRecapBtn">Create Monthly Recap</button>
+            <button id="generateAwardsBtn">Create Awards Watch</button>
+          </div>
+        </div>
+        <div id="journalFeed" class="feed"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="cardTemplate">
+    <div class="feed-card">
+      <div class="feed-top">
+        <h4 class="feed-title"></h4>
+        <span class="feed-tag"></span>
+      </div>
+      <p class="feed-body"></p>
+      <small class="feed-meta"></small>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
